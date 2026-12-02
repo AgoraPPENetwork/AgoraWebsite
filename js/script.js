@@ -424,6 +424,93 @@ async function addSlides(item, slug) {
     item.querySelector('.archiv_preview').replaceWith(preview);
 }
 
+//photo slideshow instead of slides (data-bilder = comma-separated image paths), swipeable like on Instagram
+function addCarousel(item, bilder) {
+    const carousel = document.createElement('div');
+    carousel.className = 'archiv_preview archiv_carousel';
+    carousel.setAttribute('role', 'region');
+    carousel.setAttribute('aria-roledescription', 'Bildergalerie');
+    carousel.setAttribute('aria-label', 'Fotos: ' + item.querySelector('.archiv_topic').textContent);
+
+    const track = document.createElement('div');
+    track.className = 'carousel_track';
+    bilder.forEach((src, i) => {
+        const img = document.createElement('img');
+        img.src = src;
+        img.alt = 'Foto ' + (i + 1) + ' von ' + bilder.length;
+        img.loading = 'lazy';
+        img.draggable = false;
+        track.append(img);
+    });
+    carousel.append(track);
+
+    const dots = document.createElement('div');
+    dots.className = 'carousel_dots';
+    dots.setAttribute('aria-hidden', 'true');
+    bilder.forEach(() => dots.append(document.createElement('span')));
+    carousel.append(dots);
+
+    const makeButton = (richtung, label, path) => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'carousel_btn carousel_' + richtung;
+        button.setAttribute('aria-label', label);
+        button.innerHTML = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="' + path + '" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+        carousel.append(button);
+        return button;
+    };
+    const prev = makeButton('prev', 'Vorheriges Foto', 'M10 3 5 8l5 5');
+    const next = makeButton('next', 'Nächstes Foto', 'M6 3l5 5-5 5');
+
+    //moved with transform instead of scrolling, so the page itself never scrolls along
+    let index = 0;
+    const goTo = (ziel) => {
+        index = Math.max(0, Math.min(bilder.length - 1, ziel));
+        track.style.transition = '';
+        track.style.transform = 'translateX(' + (-index * 100) + '%)';
+        [...dots.children].forEach((dot, i) => dot.classList.toggle('is_active', i === index));
+        prev.hidden = index <= 0;
+        next.hidden = index >= bilder.length - 1;
+    };
+    prev.addEventListener('click', () => goTo(index - 1));
+    next.addEventListener('click', () => goTo(index + 1));
+
+    //swipe with finger or mouse; vertical swipes keep scrolling the page (touch-action: pan-y)
+    let startX = null, startY = 0, deltaX = 0, ziehen = false;
+    track.addEventListener('pointerdown', (e) => {
+        if (e.button !== 0) return;
+        startX = e.clientX;
+        startY = e.clientY;
+        deltaX = 0;
+        ziehen = false;
+    });
+    track.addEventListener('pointermove', (e) => {
+        if (startX === null) return;
+        deltaX = e.clientX - startX;
+        if (!ziehen) {
+            if (Math.abs(deltaX) < 8 || Math.abs(deltaX) < Math.abs(e.clientY - startY)) return;
+            ziehen = true;
+            track.setPointerCapture(e.pointerId);
+            track.style.transition = 'none';
+        }
+        track.style.transform = 'translateX(calc(' + (-index * 100) + '% + ' + deltaX + 'px))';
+    });
+    const loslassen = () => {
+        if (startX === null) return;
+        startX = null;
+        if (!ziehen) return;
+        ziehen = false;
+        const schwelle = Math.min(60, track.clientWidth / 5);
+        goTo(deltaX < -schwelle ? index + 1 : deltaX > schwelle ? index - 1 : index);
+    };
+    track.addEventListener('pointerup', loslassen);
+    track.addEventListener('pointercancel', loslassen);
+
+    goTo(0);
+
+    item.querySelector('.archiv_preview').replaceWith(carousel);
+}
+
 //hand-written guest talks move from the normal archive into the guest archive
 archivBereiche.normal.querySelectorAll('.archiv_item').forEach((item) => {
     if (istGastvortrag(item)) {
@@ -469,7 +556,9 @@ pastTermine.forEach((termin) => {
     }
 
     archivList(archivBereich(termin), semesterOf(date)).prepend(item);
-    if (termin.dataset.slug) {
+    if (termin.dataset.bilder) {
+        addCarousel(item, termin.dataset.bilder.split(',').map((src) => src.trim()).filter(Boolean));
+    } else if (termin.dataset.slug) {
         addSlides(item, termin.dataset.slug);
     }
 });

@@ -1751,6 +1751,103 @@ header{
     object-fit: cover;
 }
 
+/* Foto-Slideshow statt Folien (data-bilder), quadratisch wie bei Instagram */
+.archiv_carousel{
+    position: relative;
+    background: #000;
+}
+
+.archiv_carousel:hover{
+    border-color: var(--va-line);
+    transform: none;
+}
+
+.carousel_track{
+    display: flex;
+    touch-action: pan-y;
+    cursor: grab;
+    transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.archiv_preview .carousel_track img{
+    flex: 0 0 100%;
+    min-width: 0;
+    aspect-ratio: 1 / 1;
+    user-select: none;
+    -webkit-user-drag: none;
+}
+
+@media (prefers-reduced-motion: reduce){
+    .carousel_track{
+        transition: none;
+    }
+}
+
+.carousel_btn{
+    position: absolute;
+    top: 50%;
+    width: 32px;
+    height: 32px;
+    margin-top: -16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: none;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.85);
+    color: #111;
+    cursor: pointer;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+    transition: background 0.2s;
+}
+
+.carousel_btn:hover,
+.carousel_btn:focus-visible{
+    background: #fff;
+}
+
+.carousel_btn[hidden]{
+    display: none;
+}
+
+.carousel_btn svg{
+    width: 14px;
+    height: 14px;
+}
+
+.carousel_prev{ left: 10px; }
+.carousel_next{ right: 10px; }
+
+.carousel_dots{
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 12px;
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+    pointer-events: none;
+}
+
+.carousel_dots span{
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.5);
+    transition: background 0.2s;
+}
+
+.carousel_dots span.is_active{
+    background: #fff;
+}
+
+@media (max-width: 1024px){
+    .archiv_preview.archiv_carousel{
+        max-width: 420px;
+    }
+}
+
 /* sanftes Einblenden beim Scrollen, nur wenn JS läuft */
 .js .archiv_item{
     opacity: 0;
