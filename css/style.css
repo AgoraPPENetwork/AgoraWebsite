@@ -1772,7 +1772,7 @@ header{
 .archiv_preview .carousel_track img{
     flex: 0 0 100%;
     min-width: 0;
-    aspect-ratio: 1 / 1;
+    aspect-ratio: 16 / 12;
     user-select: none;
     -webkit-user-drag: none;
 }
@@ -1840,12 +1840,6 @@ header{
 
 .carousel_dots span.is_active{
     background: #fff;
-}
-
-@media (max-width: 1024px){
-    .archiv_preview.archiv_carousel{
-        max-width: 420px;
-    }
 }
 
 /* sanftes Einblenden beim Scrollen, nur wenn JS läuft */
